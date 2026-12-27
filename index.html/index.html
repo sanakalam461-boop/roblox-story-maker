@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Story Maker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:Arial,sans-serif;padding:20px}
+main{max-width:750px;margin:auto}
+h1{color:#58a6ff}
+p{color:#aeb9c5;line-height:1.5}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:18px;margin:18px 0}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid #444;background:#0d1117;color:white;font-size:16px}
+textarea{min-height:110px}
+button{width:100%;padding:14px;background:#238636;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold;margin-top:18px}
+.scene{padding:14px;border:1px solid #444;border-radius:10px;margin:12px 0}
+.scene h3{color:#58a6ff}
+.scene p{color:#eee}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🎮 Roblox Story Maker</h1>
+<p>Turn your story ideas into connected Roblox scenes, dialogues and AI video prompts!</p>
+
+<section class="panel">
+<label>Story idea</label>
+<textarea id="idea" placeholder="Example: A poor Roblox student discovers a secret school..."></textarea>
+
+<label>Main character</label>
+<input id="hero" placeholder="Example: Alex">
+
+<label>Second character</label>
+<input id="friend" placeholder="Example: Mia">
+
+<label>Video style</label>
+<select id="style">
+<option>Roblox cinematic 3D</option>
+<option>Roblox cartoon animation</option>
+<option>Dark Roblox adventure</option>
+</select>
+
+<label>Number of scenes</label>
+<select id="count">
+<option>4</option>
+<option selected>5</option>
+<option>6</option>
+<option>8</option>
+</select>
+
+<button onclick="generate()">GENERATE MY STORY 🚀</button>
+</section>
+
+<section id="output" class="panel hidden">
+<h2>Your story scenes</h2>
+<div id="scenes"></div>
+<button onclick="copyPrompts()">COPY ALL VIDEO PROMPTS</button>
+</section>
+</main>
+
+<script>
+let generated=[];
+
+function generate(){
+ const idea=document.getElementById("idea").value.trim();
+ const hero=document.getElementById("hero").value.trim()||"Alex";
+ const friend=document.getElementById("friend").value.trim()||"Mia";
+ const style=document.getElementById("style").value;
+ const count=Number(document.getElementById("count").value);
+
+ if(!idea){alert("Please enter your story idea first!");return;}
+
+ const beats=[
+ ["The Hook","Open with a surprising event that makes viewers curious.","Wait! What was that?"],
+ ["The Discovery","The hero notices something unusual and investigates.","I think something strange is happening here."],
+ ["The Problem","A new obstacle appears and puts their plan at risk.","We need to do something quickly!"],
+ ["The Twist","An unexpected clue changes everything.","Wait... this changes everything!"],
+ ["The Big Moment","The characters work together to face the challenge.","I'm not giving up. Let's do this!"],
+ ["The Consequence","Show what happens after their decision.","Is it finally over?"],
+ ["The Cliffhanger","Reveal something mysterious for the next episode.","That's impossible!"],
+ ["The Next Chapter","End by setting up the next adventure.","Our story is just beginning."]
+ ];
+
+ generated=[];
+ let html="";
+
+ for(let i=0;i<count;i++){
+  let b=beats[i%beats.length];
+  let speaker=i%2===0?hero:friend;
+  let prompt=`${style}, cinematic Roblox 3D animation. ${b[1]} Story: ${idea}. Main character: ${hero}. Second character: ${friend}. Keep character faces, outfits, body proportions and colours exactly consistent with previous clips. Expressive facial animation, natural movement, detailed Roblox environment, smooth camera movement, cinematic lighting. Scene ${i+1} of ${count}. Start by continuing naturally from the previous scene. End with an action or camera transition that connects to the next scene. No character redesign, no random extra characters, no subtitles or logos.`;
+
+  let scene={
+   title:`Scene ${i+1}: ${b[0]}`,
+   action:b[1],
+   dialogue:`${speaker}: "${b[2]}"`,
+   prompt:prompt
+  };
+  generated.push(scene);
+
+  html+=`<div class="scene">
+  <h3>${scene.title}</h3>
+  <p><b>Action:</b> ${scene.action}</p>
+  <p><b>Dialogue:</b> ${scene.dialogue}</p>
+  <p><b>AI Video Prompt:</b> ${scene.prompt}</p>
+  </div>`;
+ }
+
+ document.getElementById("scenes").innerHTML=html;
+ document.getElementById("output").classList.remove("hidden");
+ document.getElementById("output").scrollIntoView({behavior:"smooth"});
+}
+
+function copyPrompts(){
+ let text=generated.map(s=>
+ `${s.title}\nAction: ${s.action}\nDialogue: ${s.dialogue}\nVideo prompt: ${s.prompt}`
+ ).join("\n\n");
+ if(navigator.clipboard){
+ navigator.clipboard.writeText(text).then(()=>alert("All scenes copied!"));
+ }else{
+ alert("Clipboard unavailable. Please select and copy the prompts.");
+ }
+}
+</script>
+</body>
+</html>
